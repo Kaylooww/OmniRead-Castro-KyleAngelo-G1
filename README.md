@@ -50,9 +50,13 @@ temporary test database and needs a database user with permission to create it.
 
 ```powershell
 $env:DATABASE_URL = "postgresql://test_user:test_password@127.0.0.1:5432/postgres"
-& $python manage.py test cart
+& $python manage.py test
 ```
+
+Expected result: `Ran 14 tests ... OK`. The tests live in `cart/tests.py`.
 
 Tests cover registration, login, profile editing, logout and dashboards, plus
 cart persistence, role restrictions, cross-account isolation, unavailable
-titles, duplicate adds, and stale edits.
+titles, duplicate adds, and stale edits. Project Development 3 added tests for
+valid and invalid input, login-required pages, POST-only removal, the custom
+403 and 404 pages, GET logout, and contact number validation.

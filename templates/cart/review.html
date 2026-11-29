@@ -11,7 +11,8 @@
       {% else %}
         <p>This ebook is unavailable and excluded from the total.</p>
       {% endif %}
-      <form method="post" action="{% url 'cart:remove' item.pk %}">
+      <form method="post" action="{% url 'cart:remove' item.pk %}"
+            onsubmit="return confirm('Remove this ebook from your cart?');">
         {% csrf_token %}
         <button class="btn btn-outline-brand" type="submit">Remove</button>
       </form>
