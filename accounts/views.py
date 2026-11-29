@@ -13,7 +13,9 @@ from .forms import ProfileForm, SignUpForm
 
 # Create your views here.
 def logout_view(request):
-    """Log the user out (from a button or the address bar), then go to the login page."""
+    """Log out only on POST (the navbar button), so a link or image on another site can't log users out."""
+    if request.method != "POST":
+        return redirect("dashboard")  # typed in the address bar: go home instead of a 405 page
     logout(request)
     messages.success(request, "You have been logged out.")
     return redirect("login")
