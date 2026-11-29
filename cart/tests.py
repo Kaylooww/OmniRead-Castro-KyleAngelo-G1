@@ -133,6 +133,62 @@ class CartFlowTests(TestCase):
         self.assertContains(edit, "One of your selected ebooks is unavailable.", status_code=400)
         self.assertFalse(CartItem.objects.exists())
 
+    # ----- PD3 hardening tests -----
+
+    def test_add_available_ebook_creates_cart_item(self):
+        self.client.force_login(self.reader)
+        response = self.client.post(reverse("cart:add", args=[self.first.pk]), follow=True)
+        self.assertRedirects(response, reverse("cart:review"))
+        self.assertContains(response, "Added First Ebook to your cart.")
+        self.assertTrue(CartItem.objects.filter(cart__user=self.reader, ebook=self.first).exists())
+
+    def test_add_unknown_ebook_id_is_rejected(self):
+        self.client.force_login(self.reader)
+        response = self.client.post(reverse("cart:add", args=[99999]), follow=True)
+        self.assertContains(response, "That ebook is unavailable.")
+        self.assertFalse(CartItem.objects.exists())
+
+    def test_cart_pages_require_login(self):
+        for url in (
+            reverse("cart:catalog"), reverse("cart:review"), reverse("cart:edit"),
+        ):
+            self.assertRedirects(self.client.get(url), f'{reverse("login")}?next={url}')
+        add_url = reverse("cart:add", args=[self.first.pk])
+        self.assertRedirects(self.client.post(add_url), f'{reverse("login")}?next={add_url}')
+        self.assertFalse(CartItem.objects.exists())
+
+    def test_remove_with_get_is_not_allowed(self):
+        cart = Cart.objects.create(user=self.reader)
+        item = cart.items.create(ebook=self.first)
+        self.client.force_login(self.reader)
+        self.assertEqual(self.client.get(reverse("cart:remove", args=[item.pk])).status_code, 405)
+        self.assertTrue(CartItem.objects.filter(pk=item.pk).exists())
+
+    def test_admin_gets_custom_403_on_cart(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("cart:review"))
+        self.assertContains(response, "Access denied", status_code=403)
+
+    def test_unknown_url_shows_custom_404(self):
+        self.client.force_login(self.reader)
+        response = self.client.get("/no-such-page/")
+        self.assertContains(response, "Page not found", status_code=404)
+
+    def test_logout_with_get_does_not_log_out(self):
+        self.client.force_login(self.reader)
+        self.client.get(reverse("logout"))
+        self.assertEqual(self.client.get(reverse("cart:review")).status_code, 200)
+
+    def test_profile_rejects_invalid_contact_number(self):
+        self.client.force_login(self.reader)
+        response = self.client.post(reverse("profile_edit"), {
+            "email": self.reader.email, "username": self.reader.username,
+            "first_name": "Read", "last_name": "Er", "contact_number": "call me",
+        })
+        self.assertContains(response, "Enter a valid contact number")
+        self.reader.refresh_from_db()
+        self.assertEqual(self.reader.contact_number, "")
+
     def test_stale_edit_preserves_a_newer_cart_change(self):
         self.client.force_login(self.reader)
         edit_url = reverse("cart:edit")
