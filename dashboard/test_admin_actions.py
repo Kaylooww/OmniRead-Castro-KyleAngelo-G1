@@ -1,4 +1,4 @@
-"""Featured books on the reader dashboard, and the admin's delete-account and revoke-purchase actions."""
+"""The admin's delete-account and revoke-purchase actions (dashboard tests: test_reader_dashboard.py)."""
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -20,8 +20,6 @@ class AdminActionTests(TestCase):
         author = Author.objects.create(author_name="Ana Reyes")
         category = Category.objects.create(category_name="Fiction", category_type=Category.Type.CATEGORY)
         cls.featured = cls.make_ebook("Featured Book", author, category, is_featured=True)
-        cls.plain = cls.make_ebook("Plain Book", author, category)
-        cls.hidden = cls.make_ebook("Hidden Featured", author, category, is_featured=True, is_active=False)
 
     @staticmethod
     def make_ebook(title, author, category, **flags):
@@ -38,16 +36,6 @@ class AdminActionTests(TestCase):
         self.client.force_login(self.reader)
         self.client.post(reverse("cart:checkout"), {"total": "149.00"})
         return LibraryItem.objects.get(user=self.reader, ebook=ebook)
-
-    # ----- reader dashboard -----
-
-    def test_dashboard_shows_featured_and_new_arrivals(self):
-        self.client.force_login(self.reader)
-        response = self.client.get(reverse("reader_dashboard"))
-        self.assertEqual(list(response.context["featured"]), [self.featured])
-        self.assertEqual(list(response.context["new_arrivals"]), [self.plain])
-        self.assertContains(response, "Featured Book")
-        self.assertNotContains(response, "Hidden Featured")  # inactive ebooks stay hidden
 
     # ----- revoke purchase -----
 
