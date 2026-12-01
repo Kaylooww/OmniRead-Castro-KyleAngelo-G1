@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Delete Account · OmniRead{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 640px">
+  <div class="panel border-danger">
+    <h2 class="text-danger">Delete this account?</h2>
+    <p><strong>{{ member.get_full_name|default:member.username }}</strong> &middot; {{ member.email }}</p>
+    <p>This cannot be undone. It will also permanently delete:</p>
+    <ul>
+      <li>{{ order_count }} order{{ order_count|pluralize }} (purchase records)</li>
+      <li>{{ library_count }} ebook{{ library_count|pluralize }} in their library</li>
+      <li>their shopping cart</li>
+    </ul>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete account</button>
+      <a class="btn btn-outline-brand" href="{% url 'user_edit' member.pk %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
