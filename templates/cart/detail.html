@@ -28,7 +28,10 @@
         <h2 class="h5">Synopsis</h2>
         <p>{{ ebook.synopsis|default:"No synopsis yet."|linebreaksbr }}</p>
 
-        {% if in_cart %}
+        {% if owned %}
+          <p class="muted"><i class="bi bi-check-circle"></i> You own this ebook.</p>
+          <a class="btn btn-brand" href="{% url 'cart:library' %}"><i class="bi bi-bookshelf"></i> Go to My Library</a>
+        {% elif in_cart %}
           <p class="muted"><i class="bi bi-check-circle"></i> This ebook is already in your cart.</p>
           <a class="btn btn-outline-brand" href="{% url 'cart:review' %}">Review Cart</a>
         {% else %}

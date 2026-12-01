@@ -3,10 +3,12 @@
 {% block content %}
 <div class="container py-4">
   <h1>Review Cart</h1>
-  {% for item, price in lines %}
+  {% for item, price, owned in lines %}
     <article class="panel my-3">
       <h2 class="h4">{{ item.ebook.title }}</h2>
-      {% if price %}
+      {% if owned %}
+        <p class="muted">You already own this ebook. It will be removed from your cart at checkout.</p>
+      {% elif price %}
         <p>PHP {{ price|floatformat:2 }}</p>
       {% else %}
         <p>This ebook is unavailable and excluded from the total.</p>
@@ -22,7 +24,19 @@
   {% endfor %}
 
   <p><strong>Total: PHP {{ total|floatformat:2 }}</strong></p>
-  <a class="btn btn-brand" href="{% url 'cart:edit' %}">Edit selection</a>
-  <a class="btn btn-outline-brand" href="{% url 'cart:catalog' %}">Continue browsing</a>
+  <div class="d-flex flex-wrap gap-2">
+    {% if total %}
+      <!-- The total is sent back so the order is refused if prices changed after this page loaded -->
+      <form method="post" action="{% url 'cart:checkout' %}"
+            onsubmit="return confirm('Place this order for PHP {{ total|floatformat:2 }}? This is a demo purchase; no money is charged.');">
+        {% csrf_token %}
+        <input type="hidden" name="total" value="{{ total|stringformat:'.2f' }}">
+        <button class="btn btn-brand" type="submit"><i class="bi bi-bag-check"></i> Place order</button>
+      </form>
+    {% endif %}
+    <a class="btn btn-outline-brand" href="{% url 'cart:edit' %}">Edit selection</a>
+    <a class="btn btn-outline-brand" href="{% url 'cart:catalog' %}">Continue browsing</a>
+  </div>
+  {% if total %}<p class="muted small mt-2">Demo checkout: no payment gateway is used and no money is collected.</p>{% endif %}
 </div>
 {% endblock %}
