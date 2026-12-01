@@ -26,7 +26,7 @@
         {% if user.role == "ADMIN" %}
           <a href="{% url 'admin_dashboard' %}" class="{% if page == 'admin_dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
           <a href="{% url 'user_list' %}" class="{% if page == 'user_list' or page == 'user_edit' %}active{% endif %}"><i class="bi bi-people"></i> Users</a>
-          <a href="#"><i class="bi bi-journal-plus"></i> Manage Ebooks</a>
+          <a href="{% url 'ebook_list' %}" class="{% if page == 'ebook_list' or page == 'ebook_add' or page == 'ebook_edit' %}active{% endif %}"><i class="bi bi-journal-plus"></i> Manage Ebooks</a>
           <a href="#"><i class="bi bi-receipt"></i> Orders</a>
         {% else %}
           <a href="{% url 'reader_dashboard' %}" class="{% if page == 'reader_dashboard' %}active{% endif %}"><i class="bi bi-house"></i> Discover</a>

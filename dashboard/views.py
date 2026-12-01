@@ -1,14 +1,18 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import ListView, TemplateView, UpdateView
+from django.views.generic import CreateView, ListView, TemplateView, UpdateView
 
 from accounts.models import CustomUser
+from cart import storage
+from cart.models import Ebook, EbookFile
 
-from .forms import UserManageForm
+from .forms import EbookForm, UserManageForm
 
 # Create your views here.
 Role = CustomUser.Role
@@ -75,3 +79,55 @@ class UserEditView(RoleRequiredMixin, SuccessMessageMixin, UpdateView):
     def get_queryset(self):
         # Admins cannot edit themselves here, so they can't remove their own admin access by mistake
         return CustomUser.objects.exclude(pk=self.request.user.pk)
+
+
+# ===== Admin panel: manage ebooks =====
+
+class EbookListView(RoleRequiredMixin, ListView):
+    """Every ebook (active or hidden), with an optional title/author search (?q=...)."""
+    role = Role.ADMIN
+    template_name = "dashboard/ebook_list.html"
+    context_object_name = "ebooks"
+
+    def get_queryset(self):
+        ebooks = Ebook.objects.prefetch_related("authors", "categories", "files").order_by("-created_at")
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            ebooks = ebooks.filter(Q(title__icontains=q) | Q(authors__author_name__icontains=q)).distinct()
+        return ebooks
+
+
+class EbookSaveMixin(RoleRequiredMixin):
+    """Shared by add and edit: save the ebook, its names and its files in one transaction."""
+    role = Role.ADMIN
+    model = Ebook
+    form_class = EbookForm
+    template_name = "dashboard/ebook_form.html"
+    success_url = reverse_lazy("ebook_list")
+
+    def form_valid(self, form):
+        try:
+            with transaction.atomic():  # an upload error undoes the whole save
+                ebook = form.save()
+                form.save_names(ebook)
+                for fmt, upload in form.new_files():
+                    path = f"{ebook.pk}/{fmt.lower()}.{fmt.lower()}"
+                    storage.upload(path, upload.read(), upload.content_type or "application/octet-stream")
+                    EbookFile.objects.update_or_create(ebook=ebook, file_format=fmt, defaults={"storage_path": path})
+        except storage.StorageError as exc:
+            messages.error(self.request, f"{exc} Nothing was saved.")
+            return self.render_to_response(self.get_context_data(form=form))
+        messages.success(self.request, f"Saved {ebook.title}.")
+        return redirect(self.success_url)
+
+    def form_invalid(self, form):
+        messages.error(self.request, "Please fix the errors below.")
+        return super().form_invalid(form)
+
+
+class EbookCreateView(EbookSaveMixin, CreateView):
+    pass
+
+
+class EbookUpdateView(EbookSaveMixin, UpdateView):
+    pass  # UpdateView returns 404 for an ebook id that does not exist
