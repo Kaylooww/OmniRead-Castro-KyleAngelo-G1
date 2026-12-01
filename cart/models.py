@@ -111,3 +111,59 @@ class CartItem(models.Model):
                 name="cart_one_entry_per_ebook",
             ),
         ]
+
+
+# ===== Orders and personal library (checkout is a demo: no payment gateway) =====
+
+class Order(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        CONFIRMED = "CONFIRMED", "Confirmed"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    order_id = models.AutoField(primary_key=True)
+    # PROTECT: purchase records are kept, so an account with orders cannot be deleted
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders")
+    order_date = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=15, choices=Status.choices, default=Status.PENDING)
+    currency = models.CharField(max_length=3, default="PHP", editable=False)
+    total_amount = models.DecimalField(max_digits=12, decimal_places=2)
+
+    class Meta:
+        db_table = "orders"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(status__in=["PENDING", "CONFIRMED", "CANCELLED"]),
+                name="order_status_valid",
+            ),
+            models.CheckConstraint(condition=models.Q(currency="PHP"), name="order_currency_php"),
+            models.CheckConstraint(condition=models.Q(total_amount__gt=0), name="order_total_positive"),
+        ]
+
+
+class OrderItem(models.Model):
+    order_item_id = models.AutoField(primary_key=True)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
+    ebook = models.ForeignKey(Ebook, on_delete=models.PROTECT)  # BR-13: purchased ebooks can't be deleted
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)  # price at checkout time
+
+    class Meta:
+        db_table = "order_items"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(unit_price__gt=0), name="order_item_price_positive"),
+            models.UniqueConstraint(fields=["order", "ebook"], name="order_one_entry_per_ebook"),
+        ]
+
+
+class LibraryItem(models.Model):
+    library_item_id = models.AutoField(primary_key=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="library")
+    ebook = models.ForeignKey(Ebook, on_delete=models.PROTECT)
+    order_item = models.OneToOneField(OrderItem, on_delete=models.PROTECT)  # the purchase that grants access
+    acquired_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "library_items"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "ebook"], name="library_one_entry_per_ebook"),
+        ]

@@ -31,7 +31,7 @@
         {% else %}
           <a href="{% url 'reader_dashboard' %}" class="{% if page == 'reader_dashboard' %}active{% endif %}"><i class="bi bi-house"></i> Discover</a>
           <a href="{% url 'cart:catalog' %}"{% if request.resolver_match.view_name == 'cart:catalog' %} class="active"{% endif %}><i class="bi bi-book"></i> Explore Books</a>
-          <a href="#"><i class="bi bi-journal-bookmark"></i> My Library</a>
+          <a href="{% url 'cart:library' %}"{% if request.resolver_match.view_name == 'cart:library' %} class="active"{% endif %}><i class="bi bi-journal-bookmark"></i> My Library</a>
           <a href="#"><i class="bi bi-download"></i> Downloads</a>
         {% endif %}
       </div>
