@@ -1,0 +1,14 @@
+{% comment %} A small ebook card for the reader dashboard. Use: {% include "includes/book_card.html" with ebook=ebook %} {% endcomment %}
+<div class="col-sm-6 col-xl-4">
+  <article class="panel h-100 d-flex flex-column">
+    {% if ebook.cover_url %}
+      <img class="book-cover book-cover-sm mb-3" src="{{ ebook.cover_url }}" alt="Cover of {{ ebook.title }}">
+    {% else %}
+      <div class="book-cover book-cover-sm book-cover-empty mb-3"><i class="bi bi-book"></i></div>
+    {% endif %}
+    <h3 class="h5"><a href="{% url 'cart:detail' ebook.pk %}">{{ ebook.title }}</a></h3>
+    <p class="muted mb-2">{% for author in ebook.authors.all %}{{ author.author_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <p class="fw-semibold mt-auto mb-2">PHP {{ ebook.price|floatformat:2 }}</p>
+    <a class="btn btn-outline-brand" href="{% url 'cart:detail' ebook.pk %}">View details</a>
+  </article>
+</div>
