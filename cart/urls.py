@@ -1,11 +1,14 @@
 from django.urls import path
 
-from .views import CartAddView, CartEditView, CartRemoveView, CartReviewView, CatalogView
+from .views import (
+    CartAddView, CartEditView, CartRemoveView, CartReviewView, CatalogView, EbookDetailView,
+)
 
 app_name = "cart"
 
 urlpatterns = [
     path("books/", CatalogView.as_view(), name="catalog"),
+    path("books/<int:ebook_id>/", EbookDetailView.as_view(), name="detail"),
     path("cart/", CartReviewView.as_view(), name="review"),
     path("cart/edit/", CartEditView.as_view(), name="edit"),
     path("cart/add/<int:ebook_id>/", CartAddView.as_view(), name="add"),

@@ -38,9 +38,9 @@
 
       <div class="ms-auto d-flex align-items-center gap-3">
         {% if user.role != "ADMIN" %}
-          <form class="search-box d-none d-lg-flex align-items-center gap-2" action="#" role="search">
+          <form class="search-box d-none d-lg-flex align-items-center gap-2" action="{% url 'cart:catalog' %}" method="get" role="search">
             <i class="bi bi-search"></i>
-            <input type="search" placeholder="Search books, authors, genres..." aria-label="Search books">
+            <input type="search" name="q" maxlength="100" value="{{ request.GET.q }}" placeholder="Search books, authors, genres..." aria-label="Search books">
           </form>
           <a class="icon-link" href="{% url 'cart:review' %}" aria-label="Cart"><i class="bi bi-cart3"></i></a>
         {% endif %}
