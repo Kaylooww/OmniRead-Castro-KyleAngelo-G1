@@ -17,3 +17,9 @@ services:
         generateValue: true # Render creates a random secret key
       - key: DATABASE_URL
         sync: false # Render asks you to paste your Supabase URL; it is never stored in this file
+      - key: SUPABASE_URL
+        sync: false # Supabase project URL, e.g. https://<project-ref>.supabase.co
+      - key: SUPABASE_SERVICE_KEY
+        sync: false # Supabase secret (service_role) key, used only by the server to upload ebook files
+      - key: SUPABASE_BUCKET
+        value: ebooks

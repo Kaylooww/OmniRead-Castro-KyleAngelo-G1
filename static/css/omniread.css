@@ -97,7 +97,8 @@ a { color: var(--green); }
 /* ===== Forms (used by login, sign up, edit profile) ===== */
 .form-box label { font-family: "Fraunces", serif; font-weight: 600; }
 .form-box input:not([type="checkbox"]),
-.form-box select {
+.form-box select,
+.form-box textarea {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 10px;

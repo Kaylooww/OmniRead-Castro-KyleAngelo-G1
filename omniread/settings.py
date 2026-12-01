@@ -144,6 +144,12 @@ MAILERS = {
     },
 }
 
+# Ebook files (EPUB/PDF) are kept in a private Supabase Storage bucket (see cart/storage.py)
+SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")
+SUPABASE_BUCKET = os.getenv("SUPABASE_BUCKET", "ebooks")
+MAX_EBOOK_FILE_MB = 25
+
 AUTH_USER_MODEL = "accounts.CustomUser"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
