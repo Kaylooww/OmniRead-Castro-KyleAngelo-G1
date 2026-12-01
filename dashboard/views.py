@@ -10,6 +10,7 @@ from django.views.generic import CreateView, ListView, TemplateView, UpdateView
 
 from accounts.models import CustomUser
 from cart import storage
+from cart.forms import available_ebooks
 from cart.models import Ebook, EbookFile
 
 from .forms import EbookForm, UserManageForm
@@ -36,6 +37,13 @@ class RoleRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 class ReaderDashboardView(RoleRequiredMixin, TemplateView):
     role = Role.READER
     template_name = "dashboard/reader.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        books = available_ebooks().prefetch_related("authors")  # only active, authorized, complete ebooks
+        context["featured"] = books.filter(is_featured=True)[:6]
+        context["new_arrivals"] = books.filter(is_featured=False).order_by("-created_at")[:6]
+        return context
 
 
 class AdminDashboardView(RoleRequiredMixin, TemplateView):
