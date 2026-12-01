@@ -8,7 +8,7 @@ from django.views import View
 from accounts.models import CustomUser
 from dashboard.views import RoleRequiredMixin
 
-from .forms import CartEditForm, available_ebooks
+from .forms import CartEditForm, CatalogSearchForm, available_ebooks
 from .models import Cart, CartItem
 
 
@@ -23,9 +23,25 @@ class ReaderCartView(RoleRequiredMixin, View):
     role = CustomUser.Role.READER
 
 
+def catalog_ebooks():
+    # Load authors, categories and files in 3 extra queries instead of 3 per book.
+    return available_ebooks().prefetch_related("authors", "categories", "files")
+
+
 class CatalogView(ReaderCartView):
     def get(self, request):
-        return render(request, "cart/catalog.html", {"ebooks": available_ebooks()})
+        form = CatalogSearchForm(request.GET)
+        ebooks = catalog_ebooks()
+        if form.is_valid():
+            ebooks = form.filter(ebooks)
+        return render(request, "cart/catalog.html", {"ebooks": ebooks, "form": form})
+
+
+class EbookDetailView(ReaderCartView):
+    def get(self, request, ebook_id):
+        ebook = get_object_or_404(catalog_ebooks(), pk=ebook_id)  # hidden/inactive ebooks give 404
+        in_cart = cart_for(request.user).items.filter(ebook=ebook).exists()
+        return render(request, "cart/detail.html", {"ebook": ebook, "in_cart": in_cart})
 
 
 class CartReviewView(ReaderCartView):

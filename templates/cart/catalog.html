@@ -7,18 +7,53 @@
     <a class="btn btn-outline-brand" href="{% url 'cart:review' %}">Review Cart</a>
   </div>
 
-  {% for ebook in ebooks %}
-    <article class="panel my-3">
-      <h2 class="h4">{{ ebook.title }}</h2>
-      {% if ebook.synopsis %}<p>{{ ebook.synopsis }}</p>{% endif %}
-      <p>PHP {{ ebook.price|floatformat:2 }}</p>
-      <form method="post" action="{% url 'cart:add' ebook.pk %}">
-        {% csrf_token %}
-        <button class="btn btn-brand" type="submit">Add to cart</button>
-      </form>
-    </article>
-  {% empty %}
-    <p class="muted mt-3">There are no ebooks available yet.</p>
-  {% endfor %}
+  <!-- Search and filter (GET, so the results page can be bookmarked) -->
+  <form method="get" class="form-box row g-2 align-items-end my-3" role="search">
+    <div class="col-md-6">
+      <label for="id_q">Search</label>
+      <input type="search" name="q" id="id_q" maxlength="100" value="{{ form.q.value|default:'' }}"
+             placeholder="Title, author, genre or category">
+    </div>
+    <div class="col-md-4">
+      <label for="id_category">Category or genre</label>
+      {{ form.category }}
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-brand w-100" type="submit"><i class="bi bi-search"></i> Search</button>
+    </div>
+    {% for error in form.category.errors %}<p class="field-error col-12 mb-0">{{ error }}</p>{% endfor %}
+  </form>
+
+  {% if form.q.value or form.category.value %}
+    <p class="muted">{{ ebooks|length }} result{{ ebooks|length|pluralize }}.
+      <a href="{% url 'cart:catalog' %}">Clear search</a></p>
+  {% endif %}
+
+  <div class="row g-4">
+    {% for ebook in ebooks %}
+      <div class="col-sm-6 col-lg-4">
+        <article class="panel h-100 d-flex flex-column">
+          {% if ebook.cover_url %}
+            <img class="book-cover book-cover-sm mb-3" src="{{ ebook.cover_url }}" alt="Cover of {{ ebook.title }}">
+          {% else %}
+            <div class="book-cover book-cover-sm book-cover-empty mb-3"><i class="bi bi-book"></i></div>
+          {% endif %}
+          <h2 class="h4"><a href="{% url 'cart:detail' ebook.pk %}">{{ ebook.title }}</a></h2>
+          <p class="muted mb-1">{% for author in ebook.authors.all %}{{ author.author_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+          <p class="mb-2">{% for category in ebook.categories.all %}<span class="badge text-bg-light border me-1">{{ category.category_name }}</span>{% endfor %}</p>
+          <p class="fw-semibold mt-auto">PHP {{ ebook.price|floatformat:2 }}</p>
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline-brand" href="{% url 'cart:detail' ebook.pk %}">Details</a>
+            <form method="post" action="{% url 'cart:add' ebook.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-brand" type="submit">Add to cart</button>
+            </form>
+          </div>
+        </article>
+      </div>
+    {% empty %}
+      <p class="muted mt-3">{% if form.q.value or form.category.value %}No ebooks match your search.{% else %}There are no ebooks available yet.{% endif %}</p>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}
