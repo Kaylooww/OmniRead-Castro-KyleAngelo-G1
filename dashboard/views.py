@@ -4,14 +4,15 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
 from django.db.models import Q
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, ListView, TemplateView, UpdateView
+from django.views import View
+from django.views.generic import CreateView, DeleteView, ListView, TemplateView, UpdateView
 
 from accounts.models import CustomUser
 from cart import storage
 from cart.forms import available_ebooks
-from cart.models import Ebook, EbookFile
+from cart.models import Ebook, EbookFile, LibraryItem, Order
 
 from .forms import EbookForm, UserManageForm
 
@@ -87,6 +88,51 @@ class UserEditView(RoleRequiredMixin, SuccessMessageMixin, UpdateView):
     def get_queryset(self):
         # Admins cannot edit themselves here, so they can't remove their own admin access by mistake
         return CustomUser.objects.exclude(pk=self.request.user.pk)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["library"] = self.object.library.select_related("ebook").order_by("-acquired_at")
+        return context
+
+
+class UserDeleteView(RoleRequiredMixin, DeleteView):
+    """GET shows a confirmation page; POST deletes the account and everything that belongs to it."""
+    role = Role.ADMIN
+    template_name = "dashboard/user_confirm_delete.html"
+    context_object_name = "member"
+    success_url = reverse_lazy("user_list")
+
+    def get_queryset(self):
+        return CustomUser.objects.exclude(pk=self.request.user.pk)  # an admin can't delete their own account
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["order_count"] = self.object.orders.count()
+        context["library_count"] = self.object.library.count()
+        return context
+
+    def form_valid(self, form):
+        member = self.object
+        with transaction.atomic():
+            # Purchase records are PROTECTed, so remove them on purpose before the account.
+            LibraryItem.objects.filter(user=member).delete()
+            Order.objects.filter(user=member).delete()  # order items go with their order
+            member.delete()  # the cart is removed automatically (CASCADE)
+        messages.success(self.request, f"Deleted the account {member.email}.")
+        return redirect(self.success_url)
+
+
+class RevokePurchaseView(RoleRequiredMixin, View):
+    """Remove an ebook from a reader's library. The order stays as a record;
+    the reader has to buy the ebook again to get it back."""
+    role = Role.ADMIN
+
+    def post(self, request, pk, item_id):
+        item = get_object_or_404(LibraryItem.objects.select_related("ebook", "user"), pk=item_id, user_id=pk)
+        item.delete()
+        messages.success(request, f"Revoked {item.ebook.title} from {item.user.email}. "
+                                  "They must buy it again to get it back.")
+        return redirect("user_edit", pk=pk)
 
 
 # ===== Admin panel: manage ebooks =====

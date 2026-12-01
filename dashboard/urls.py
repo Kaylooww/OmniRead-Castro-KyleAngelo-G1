@@ -1,8 +1,8 @@
 from django.urls import path
 
 from .views import (
-    AdminDashboardView, EbookCreateView, EbookListView, EbookUpdateView,
-    ReaderDashboardView, UserEditView, UserListView, dashboard,
+    AdminDashboardView, EbookCreateView, EbookListView, EbookUpdateView, ReaderDashboardView,
+    RevokePurchaseView, UserDeleteView, UserEditView, UserListView, dashboard,
 )
 
 urlpatterns = [
@@ -14,4 +14,7 @@ urlpatterns = [
     path("dashboard/admin/", AdminDashboardView.as_view(), name="admin_dashboard"),
     path("dashboard/admin/users/", UserListView.as_view(), name="user_list"),
     path("dashboard/admin/users/<int:pk>/edit/", UserEditView.as_view(), name="user_edit"),
+    path("dashboard/admin/users/<int:pk>/delete/", UserDeleteView.as_view(), name="user_delete"),
+    path("dashboard/admin/users/<int:pk>/library/<int:item_id>/revoke/",
+         RevokePurchaseView.as_view(), name="revoke_purchase"),
 ]
