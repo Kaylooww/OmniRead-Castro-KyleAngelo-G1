@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} Ebook · OmniRead{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 760px">
+  <div class="panel">
+    <h2>{% if object %}Edit {{ object.title }}{% else %}Add an ebook{% endif %}</h2>
+    <p class="muted">An ebook appears in Explore Books only when it is active, authorized, and has an author, a category or genre, and a file.</p>
+
+    <!-- enctype is needed so the browser sends the EPUB/PDF files -->
+    <form method="post" enctype="multipart/form-data" class="form-box mt-3">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}
+        <div class="alert alert-danger py-2">{{ error }}</div>
+      {% endfor %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-brand">Save ebook</button>
+      <a class="btn btn-outline-brand" href="{% url 'ebook_list' %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

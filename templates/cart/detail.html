@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ ebook.title }} | OmniRead{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <p><a href="{% url 'cart:catalog' %}"><i class="bi bi-arrow-left"></i> Back to Explore Books</a></p>
+
+  <div class="panel">
+    <div class="row g-4">
+      <div class="col-md-4">
+        {% if ebook.cover_url %}
+          <img class="book-cover" src="{{ ebook.cover_url }}" alt="Cover of {{ ebook.title }}">
+        {% else %}
+          <div class="book-cover book-cover-empty"><i class="bi bi-book"></i></div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-8">
+        <h1>{{ ebook.title }}</h1>
+        <p class="fs-5 muted">by {% for author in ebook.authors.all %}{{ author.author_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+
+        <p>{% for category in ebook.categories.all %}<span class="badge text-bg-light border me-1">{{ category.get_category_type_display }}: {{ category.category_name }}</span>{% endfor %}</p>
+
+        <p class="stat-number">PHP {{ ebook.price|floatformat:2 }}</p>
+
+        <h2 class="h5">Available formats</h2>
+        <p>{% for file in ebook.files.all %}<span class="badge text-bg-success me-1">{{ file.file_format }}</span>{% endfor %} DRM-free</p>
+
+        <h2 class="h5">Synopsis</h2>
+        <p>{{ ebook.synopsis|default:"No synopsis yet."|linebreaksbr }}</p>
+
+        {% if owned %}
+          <p class="muted"><i class="bi bi-check-circle"></i> You own this ebook.</p>
+          <a class="btn btn-brand" href="{% url 'cart:library' %}"><i class="bi bi-bookshelf"></i> Go to My Library</a>
+        {% elif in_cart %}
+          <p class="muted"><i class="bi bi-check-circle"></i> This ebook is already in your cart.</p>
+          <a class="btn btn-outline-brand" href="{% url 'cart:review' %}">Review Cart</a>
+        {% else %}
+          <form method="post" action="{% url 'cart:add' ebook.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-brand" type="submit"><i class="bi bi-cart-plus"></i> Add to cart</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

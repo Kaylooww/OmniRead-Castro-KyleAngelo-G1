@@ -19,24 +19,36 @@
     <div class="col-lg-9">
       <h2 class="section-title">Featured Books</h2>
       <p class="muted ms-3">Handpicked reads from our catalog.</p>
-      <div class="panel empty-state mb-4">
-        <div class="card-icon"><i class="bi bi-book"></i></div>
-        <div>
-          <h3>No books available yet</h3>
-          <p class="muted">Our catalog is currently empty, but exciting reads are on the way.</p>
-          <a class="btn btn-brand" href="{% url 'cart:catalog' %}"><i class="bi bi-book"></i> Browse Catalog</a>
+      {% if featured %}
+        <div class="row g-4 mb-4">
+          {% for ebook in featured %}{% include "includes/book_card.html" with ebook=ebook %}{% endfor %}
         </div>
-      </div>
+      {% else %}
+        <div class="panel empty-state mb-4">
+          <div class="card-icon"><i class="bi bi-book"></i></div>
+          <div>
+            <h3>No featured books yet</h3>
+            <p class="muted">Our team hasn't picked featured reads yet. Browse the full catalog in the meantime.</p>
+            <a class="btn btn-brand" href="{% url 'cart:catalog' %}"><i class="bi bi-book"></i> Browse Catalog</a>
+          </div>
+        </div>
+      {% endif %}
 
-      <h2 class="section-title">Curated For You</h2>
-      <p class="muted ms-3">Discover more stories we think you'll love.</p>
-      <div class="panel empty-state">
-        <div class="card-icon"><i class="bi bi-cup-hot"></i></div>
-        <div>
-          <h3>Your catalog is empty for now</h3>
-          <p class="muted mb-0">Once books are available, we'll recommend great reads based on your interests.</p>
+      <h2 class="section-title">New Arrivals</h2>
+      <p class="muted ms-3">The latest additions to our catalog.</p>
+      {% if new_arrivals %}
+        <div class="row g-4">
+          {% for ebook in new_arrivals %}{% include "includes/book_card.html" with ebook=ebook %}{% endfor %}
         </div>
-      </div>
+      {% else %}
+        <div class="panel empty-state">
+          <div class="card-icon"><i class="bi bi-cup-hot"></i></div>
+          <div>
+            <h3>Nothing new right now</h3>
+            <p class="muted mb-0">New ebooks will show up here as soon as they are added.</p>
+          </div>
+        </div>
+      {% endif %}
     </div>
 
     <!-- Side column -->
@@ -45,9 +57,17 @@
         <h3 class="text-start"><i class="bi bi-journal-bookmark"></i> My Library</h3>
         <p class="muted text-start">Your purchased books. Download, keep, and read offline, forever.</p>
         <div class="card-icon mt-4"><i class="bi bi-bookshelf"></i></div>
-        <h4>Your library is empty</h4>
-        <p class="muted">Books you purchase will appear here.</p>
-        <a class="btn btn-brand w-100" href="{% url 'cart:catalog' %}"><i class="bi bi-cart3"></i> Browse Catalog</a>
+        {% with owned=user.library.count %}
+          {% if owned %}
+            <h4>{{ owned }} ebook{{ owned|pluralize }}</h4>
+            <p class="muted">Your purchased books are ready.</p>
+            <a class="btn btn-brand w-100" href="{% url 'cart:library' %}"><i class="bi bi-bookshelf"></i> Open My Library</a>
+          {% else %}
+            <h4>Your library is empty</h4>
+            <p class="muted">Books you purchase will appear here.</p>
+            <a class="btn btn-brand w-100" href="{% url 'cart:catalog' %}"><i class="bi bi-cart3"></i> Browse Catalog</a>
+          {% endif %}
+        {% endwith %}
       </aside>
     </div>
 

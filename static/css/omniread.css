@@ -97,7 +97,8 @@ a { color: var(--green); }
 /* ===== Forms (used by login, sign up, edit profile) ===== */
 .form-box label { font-family: "Fraunces", serif; font-weight: 600; }
 .form-box input:not([type="checkbox"]),
-.form-box select {
+.form-box select,
+.form-box textarea {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -206,6 +207,23 @@ a { color: var(--green); }
 .empty-state .card-icon { margin: 0; flex-shrink: 0; }
 
 .stat-number { font-family: "Fraunces", serif; font-size: 2.5rem; font-weight: 700; color: var(--green); }
+
+/* ===== Book covers (catalog and details) ===== */
+.book-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.book-cover-empty {
+  display: grid;
+  place-items: center;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 3rem;
+}
+.book-cover-sm { aspect-ratio: auto; height: 220px; }  /* shorter covers on catalog cards */
 
 @media (max-width: 767px) {
   /* on phones the text covers the picture, so darken it a bit to keep the text readable */
