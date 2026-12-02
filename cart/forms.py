@@ -1,7 +1,7 @@
 from django import forms
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, OuterRef
 
-from .models import Category, Ebook, EbookFile
+from .models import Ebook, EbookFile
 
 
 def available_ebooks():
@@ -14,30 +14,6 @@ def available_ebooks():
         is_active=True,
         distribution_authorized=True,
     ).exclude(title="").order_by("title", "pk")
-
-
-class CatalogSearchForm(forms.Form):
-    """Search box + category/genre filter for Explore Books (sent with GET)."""
-    q = forms.CharField(required=False, max_length=100, label="Search")
-    category = forms.ModelChoiceField(
-        queryset=Category.objects.order_by("category_type", "category_name"),
-        required=False,
-        empty_label="All categories and genres",
-        error_messages={"invalid_choice": "That category or genre does not exist."},
-    )
-
-    def filter(self, ebooks):
-        """Narrow the ebooks to the search words and chosen category."""
-        q = self.cleaned_data["q"].strip()
-        if q:
-            ebooks = ebooks.filter(
-                Q(title__icontains=q)
-                | Q(authors__author_name__icontains=q)
-                | Q(categories__category_name__icontains=q)
-            ).distinct()  # one ebook can match through several authors/categories
-        if self.cleaned_data["category"]:
-            ebooks = ebooks.filter(categories=self.cleaned_data["category"])
-        return ebooks
 
 
 class EbookChoiceField(forms.ModelMultipleChoiceField):

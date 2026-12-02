@@ -2,7 +2,7 @@
 {% block title %}Edit User · OmniRead{% endblock %}
 
 {% block content %}
-<div class="container py-5" style="max-width: 760px">
+<div class="container py-5" style="max-width: 640px">
   <div class="panel">
     <h2>Edit user</h2>
     <p class="muted">{{ member.get_full_name }} &middot; {{ member.email }}</p>
@@ -13,32 +13,6 @@
       <button type="submit" class="btn btn-brand">Save changes</button>
       <a class="btn btn-outline-brand" href="{% url 'user_list' %}">Cancel</a>
     </form>
-  </div>
-
-  <!-- The reader's purchased ebooks; revoking means they must buy the ebook again -->
-  <div class="panel mt-4">
-    <h3><i class="bi bi-bookshelf"></i> Library</h3>
-    {% for item in library %}
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 border-bottom">
-        <div>
-          <strong>{{ item.ebook.title }}</strong>
-          <span class="muted small">&middot; added {{ item.acquired_at|date:"M d, Y" }}</span>
-        </div>
-        <form method="post" action="{% url 'revoke_purchase' member.pk item.pk %}"
-              onsubmit="return confirm('Revoke {{ item.ebook.title|escapejs }}? The reader will have to buy it again.');">
-          {% csrf_token %}
-          <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-x-circle"></i> Revoke</button>
-        </form>
-      </div>
-    {% empty %}
-      <p class="muted mb-0">This user has no ebooks in their library.</p>
-    {% endfor %}
-  </div>
-
-  <div class="panel mt-4 border-danger">
-    <h3 class="text-danger"><i class="bi bi-exclamation-triangle"></i> Delete account</h3>
-    <p class="muted">Permanently removes this account with its cart, orders and library.</p>
-    <a class="btn btn-outline-danger" href="{% url 'user_delete' member.pk %}">Delete account…</a>
   </div>
 </div>
 {% endblock %}
