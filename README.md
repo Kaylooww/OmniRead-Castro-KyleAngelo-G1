@@ -1,10 +1,41 @@
 # OmniRead
 
-OmniRead is a Django bookstore for DRM-free ebooks. The Project Development 2
-feature is **Shopping Cart and Order Review**. Readers can browse available
-titles, add ebooks, edit their selection, remove titles, and review the current
-total in Philippine pesos. Django saves each reader's cart in PostgreSQL.
-Administrators use their existing dashboard and cannot access the reader cart.
+OmniRead is a Django bookstore for ebooks authorized for DRM-free distribution.
+Readers can browse the catalog, manage a saved cart, and review the total in
+Philippine pesos. Administrators can manage user access and create or edit
+ebook listings with private EPUB/PDF uploads.
+
+## Deployment
+
+- [Live OmniRead site](https://omniread-4rir.onrender.com)
+- [Final Software Requirements Specification (PDF)](docs/OmniRead-Castro-KyleAngelo-G1-SRS.pdf)
+
+### Test accounts
+
+| Role | Email | Test password |
+| --- | --- | --- |
+| Administrator | superkyle@admin.com | superkyle |
+| Reader | testreader@test.com | dummyaccount |
+
+Sign in as Reader to open **Explore Books** and **Review Cart**. Sign in as
+Administrator to open **Manage Ebooks** and **Add ebook**.
+
+### Deployment steps
+
+1. Created a Supabase project for hosted PostgreSQL and a private Storage bucket
+   named `ebooks`.
+2. Connected this public GitHub repository to a free Render web service using
+   [render.yaml](render.yaml). The service deploys from `main`.
+3. Configured `DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_KEY` in
+   Render. The Blueprint generates `SECRET_KEY`, sets `DEBUG=False`, and uses
+   `ebooks` for `SUPABASE_BUCKET`. Django uses the Render hostname for
+   `ALLOWED_HOSTS` and the trusted CSRF origin.
+4. Render installs dependencies, runs `python manage.py collectstatic --no-input`
+   and `python manage.py migrate`, then starts
+   `gunicorn omniread.wsgi:application`. WhiteNoise serves the collected static
+   files.
+5. Changes reach production through a pull request from `develop` into `main`.
+   Render redeploys from `main`.
 
 ## Run locally
 
@@ -53,7 +84,8 @@ $env:DATABASE_URL = "postgresql://test_user:test_password@127.0.0.1:5432/postgre
 & $python manage.py test
 ```
 
-Expected result: `Ran 14 tests ... OK`. The tests live in `cart/tests.py`.
+Expected result: `Ran 23 tests ... OK`. Tests live in `cart/tests.py` and
+`dashboard/tests.py`. Admin ebook tests mock Supabase Storage.
 
 Tests cover registration, login, profile editing, logout and dashboards, plus
 cart persistence, role restrictions, cross-account isolation, unavailable
