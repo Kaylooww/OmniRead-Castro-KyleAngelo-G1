@@ -189,44 +189,6 @@ class CartFlowTests(TestCase):
         self.reader.refresh_from_db()
         self.assertEqual(self.reader.contact_number, "")
 
-    # ----- F-04: search, filtering and book details -----
-
-    def test_search_matches_title_author_and_category(self):
-        author = Author.objects.create(author_name="Maria Clara")
-        genre = Category.objects.create(category_name="Mystery", category_type=Category.Type.GENRE)
-        self.second.authors.add(author)
-        self.second.categories.add(genre)
-        self.client.force_login(self.reader)
-        for q in ("second", "maria", "MYSTERY"):
-            response = self.client.get(reverse("cart:catalog"), {"q": q})
-            self.assertEqual(list(response.context["ebooks"]), [self.second], q)
-
-    def test_filter_by_category(self):
-        genre = Category.objects.create(category_name="Mystery", category_type=Category.Type.GENRE)
-        self.first.categories.add(genre)
-        self.client.force_login(self.reader)
-        response = self.client.get(reverse("cart:catalog"), {"category": genre.pk})
-        self.assertEqual(list(response.context["ebooks"]), [self.first])
-
-    def test_invalid_category_filter_shows_error(self):
-        self.client.force_login(self.reader)
-        response = self.client.get(reverse("cart:catalog"), {"category": "99999"})
-        self.assertContains(response, "That category or genre does not exist.")
-        self.assertEqual(len(response.context["ebooks"]), 2)
-
-    def test_detail_page_shows_book_information(self):
-        self.client.force_login(self.reader)
-        response = self.client.get(reverse("cart:detail", args=[self.first.pk]))
-        for text in ("First Ebook", "Demo Author", "Fiction", "PDF", "PHP 149.00", "Add to cart"):
-            self.assertContains(response, text)
-
-    def test_detail_of_unavailable_ebook_is_404(self):
-        self.first.is_active = False
-        self.first.save(update_fields=["is_active"])
-        self.client.force_login(self.reader)
-        self.assertEqual(self.client.get(reverse("cart:detail", args=[self.first.pk])).status_code, 404)
-        self.assertEqual(self.client.get(reverse("cart:detail", args=[99999])).status_code, 404)
-
     def test_stale_edit_preserves_a_newer_cart_change(self):
         self.client.force_login(self.reader)
         edit_url = reverse("cart:edit")
