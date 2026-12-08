@@ -8,7 +8,7 @@ ebook listings with private EPUB/PDF uploads.
 ## Deployment
 
 - [Live OmniRead site](https://omniread-4rir.onrender.com)
-- [Final Software Requirements Specification (PDF)](docs/OmniRead-Castro-KyleAngelo-G1-SRS.pdf)
+- [Final Software Design Document (PDF)](docs/OmniRead-Castro-KyleAngelo-G1-SDD.pdf)
 
 ### Test accounts
 
